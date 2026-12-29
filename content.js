@@ -1,7 +1,8 @@
 (() => {
   // ===== 可調整的設定 =====
-  const SHOW_AMBIGUOUS = true;  // 有中文，但看不出繁簡（例如「早安」）
-  const SHOW_NO_TEXT = false;   // 只有圖片或影片、沒有文字
+  const SHOW_AMBIGUOUS = true;   // 有中文，但看不出繁簡（例如「早安」）
+  const SHOW_NO_TEXT = false;    // 只有圖片或影片、沒有文字
+  const FILTER_REPLIES = false;  // 點開貼文後，是否也過濾主文和留言
 
   // ===== 自動建立繁簡字表 =====
   function charsOf(encoding, leadFrom, leadTo, trailRanges) {
@@ -34,6 +35,7 @@
   // 香港繁體也常用，不當成簡體
   SIMP.delete("着");
 
+  // ===== 判斷是否顯示 =====
   function shouldShow(raw) {
     const text = raw
       .replace(/https?:\/\/\S+/g, "")
@@ -75,7 +77,7 @@
   document.body.append(button);
 
   function updateButton() {
-    button.textContent = enabled ? "繁中過濾 v2：開" : "繁中過濾 v2：關";
+    button.textContent = enabled ? "繁中過濾 v3：開" : "繁中過濾 v3：關";
   }
 
   // ===== 尋找貼文外層 =====
@@ -103,12 +105,23 @@
 
   // ===== 掃描與過濾 =====
   function scan() {
+    // 是否為點開後的單篇貼文頁
+    const isThread = /^\/profile\/[^/]+\/post\/[^/]+\/?$/.test(location.pathname);
+
     const posts = new Set(
       document.querySelectorAll('[data-testid^="feedItem-by-"]')
     );
-    document.querySelectorAll('[data-testid="likeBtn"]').forEach((btn) => {
-      const post = findPost(btn);
-      if (post) posts.add(post);
+
+    if (!isThread || FILTER_REPLIES) {
+      document.querySelectorAll('[data-testid="likeBtn"]').forEach((btn) => {
+        const post = findPost(btn);
+        if (post) posts.add(post);
+      });
+    }
+
+    // 清除不該再隱藏的舊標記
+    document.querySelectorAll("[data-tc-hidden]").forEach((el) => {
+      if (!posts.has(el)) el.removeAttribute("data-tc-hidden");
     });
 
     posts.forEach((post) => {
