@@ -1,8 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Bluesky 只看繁體中文",
-  "version": "4.0",
-  "description": "隱藏 Bluesky 動態中非繁體中文的貼文",
+  "version": "6.3.1",
+  "description": "過濾 Bluesky 非繁體中文貼文，並標示看過的相同圖片",
+  "permissions": ["storage"],
+  "host_permissions": ["https://cdn.bsky.app/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": ["https://bsky.app/*"],
